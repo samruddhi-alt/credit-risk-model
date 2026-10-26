@@ -106,6 +106,7 @@ try:
         "Housing": joblib.load(get_file_path("Housing_LabelEncoder.pkl")),
         "Saving accounts": joblib.load(get_file_path("Saving accounts_LabelEncoder.pkl")),
         "Checking account": joblib.load(get_file_path("Checking account_LabelEncoder.pkl")),
+        "Purpose": joblib.load(get_file_path("Purpose_LabelEncoder.pkl")),
     }
 except FileNotFoundError as e:
     st.error(f"Error loading model or encoder files: {e}")
@@ -114,6 +115,8 @@ except FileNotFoundError as e:
 # Streamlit UI
 st.title("Credit Risk Prediction App")
 st.write("Enter applicant information to predict if the credit risk is good or bad.")
+
+purpose_options = [value for value in encoders["Purpose"].classes_ if pd.notna(value)]
 
 # Inputs
 age = st.number_input("Age", min_value=18, max_value=80, value=30)
@@ -126,6 +129,7 @@ saving_accounts = st.selectbox(
 checking_account = st.selectbox(
     "Checking Account", ["little", "moderate", "rich"]
 )
+purpose = st.selectbox("Purpose", purpose_options)
 credit_amount = st.number_input("Credit Amount", min_value=0, max_value=20000, value=1000)
 duration = st.number_input("Duration (months)", min_value=1, max_value=72, value=12)
 
@@ -140,6 +144,7 @@ try:
         "Checking account": [encoders["Checking account"].transform([checking_account])[0]],
         "Credit amount": [credit_amount],
         "Duration": [duration],
+        "Purpose": [encoders["Purpose"].transform([purpose])[0]],
     })
 except Exception as e:
     st.error(f"Error transforming input categories: {e}")
